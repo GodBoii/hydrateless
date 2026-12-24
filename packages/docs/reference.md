@@ -253,6 +253,8 @@ Selector `[data-hl-popover]` (an explicit opt-in; bare `[popover]` elements are 
 | `open: boolean`          | Whether the popover is open. |
 | `setOpen(open: boolean)` | Show or hide.                |
 
+In hover mode, the close delay applies when both the pointer and keyboard focus have left the popover and its invokers. Native dismissal (such as pressing `Escape`) still works.
+
 Events: `hl:open-change { open }`.
 
 ### `enhancePagination`

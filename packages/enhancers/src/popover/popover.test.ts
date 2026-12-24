@@ -69,6 +69,40 @@ describe('enhancePopover', () => {
     vi.useRealTimers();
   });
 
+  it('keeps a hover popover open while it contains focus', () => {
+    vi.useFakeTimers();
+    try {
+      const opener = document.querySelector<HTMLElement>('[popovertarget]')!;
+      const popover = document.getElementById('pop1')!;
+      popover.innerHTML = '<a href="#details">Details</a>';
+      const link = popover.querySelector('a')!;
+      const outside = document.body.appendChild(document.createElement('button'));
+      enhancePopover(document, { triggerEvent: 'hover', hoverCloseDelay: 100 });
+
+      opener.focus();
+      link.focus();
+      vi.advanceTimersByTime(100);
+      expect(popover.matches(':popover-open')).toBe(true);
+
+      outside.focus();
+      vi.advanceTimersByTime(100);
+      expect(popover.matches(':popover-open')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('accepts a focus event whose related target is not a node', () => {
+    const opener = document.querySelector<HTMLElement>('[popovertarget]')!;
+    const popover = document.getElementById('pop1')!;
+    enhancePopover(document, { triggerEvent: 'hover' });
+
+    const other = new document.defaultView!.EventTarget();
+    opener.dispatchEvent(new FocusEvent('focus', { relatedTarget: other }));
+
+    expect(popover.matches(':popover-open')).toBe(true);
+  });
+
   it('wires aria-expanded and aria-controls on openers', () => {
     enhancePopover(document);
     const opener = document.querySelector<HTMLElement>('[popovertarget]')!;

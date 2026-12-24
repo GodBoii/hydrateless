@@ -119,6 +119,9 @@ With `activation: 'automatic'` the arrow keys activate as they move.
 | `Esc`                      | Close the popover (native) or dismiss the tooltip (from anywhere while it is shown) |
 | Focus on a tooltip trigger | Shows the tooltip immediately                                                       |
 
+In hover mode, moving keyboard focus into the popover keeps it open. The close
+delay applies when both the pointer and focus leave the popover and its invokers.
+
 ### Native controls
 
 Switch, Checkbox, Radio Group, Segmented Control, Slider, Select, and Input rely

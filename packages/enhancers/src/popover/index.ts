@@ -129,25 +129,34 @@ export const enhancePopover = defineEnhancer<EnhancePopoverOptions, PopoverApi>(
       if (!wantHover) return;
       let closeTimer: number | undefined;
       const cancelClose = () => {
-        if (closeTimer !== undefined) win?.clearTimeout(closeTimer);
+        win?.clearTimeout(closeTimer);
         closeTimer = undefined;
       };
+      const targets = [popover, ...openers];
       const scheduleHide = () => {
         cancelClose();
-        closeTimer = win?.setTimeout(() => hide(), options.hoverCloseDelay);
+        closeTimer = win?.setTimeout(() => {
+          if (!targets.some((el) => el.matches(':hover, :focus-within'))) hide();
+        }, options.hoverCloseDelay);
       };
       const bag: Disposer[] = [cancelClose];
       for (const opener of openers) {
         bag.push(
           listen(opener, 'mouseenter', () => show()),
           listen(opener, 'mouseleave', scheduleHide),
-          listen(opener, 'focus', () => show()),
+          listen<FocusEvent>(opener, 'focus', ({ relatedTarget }) => {
+            // A native dismissal can return focus here while hidePopover is still running.
+            if (win && relatedTarget instanceof win.Node && popover.contains(relatedTarget)) return;
+            show();
+          }),
           listen(opener, 'blur', scheduleHide),
         );
       }
       bag.push(
         listen(popover, 'mouseenter', cancelClose),
         listen(popover, 'mouseleave', scheduleHide),
+        listen(popover, 'focusin', cancelClose),
+        listen(popover, 'focusout', scheduleHide),
       );
       unbindHover = combine(bag);
     };

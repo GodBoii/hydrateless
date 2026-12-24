@@ -132,6 +132,44 @@ test.describe('focus management', () => {
     await expect(trigger).toBeFocused();
   });
 
+  test('popover: keyboard focus can enter and leave a hover popover', async ({ page }) => {
+    await gotoFixture(page, 'popover');
+    test.skip(!(await supportsPopover(page)), 'Popover API unsupported');
+    const trigger = page.locator('#hover-trigger');
+    const pop = page.locator('#hover-pop');
+    const link = page.locator('#hover-link');
+
+    await page.clock.install();
+    await trigger.focus();
+    await expect(pop).toBeVisible();
+    await page.keyboard.press('Tab');
+    await page.clock.fastForward(200);
+    await expect(link).toBeFocused();
+    await expect(pop).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await page.clock.fastForward(200);
+    await expect(page.locator('#after-hover')).toBeFocused();
+    await expect(pop).toBeHidden();
+  });
+
+  test('popover: Escape dismisses a hover popover without reopening it', async ({ page }) => {
+    await gotoFixture(page, 'popover');
+    test.skip(!(await supportsPopover(page)), 'Popover API unsupported');
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const trigger = page.locator('#hover-trigger');
+    const pop = page.locator('#hover-pop');
+
+    await trigger.focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#hover-link')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(pop).toBeHidden();
+    await expect(trigger).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+
   test('tooltip: Escape hides the tip and keeps focus on the trigger', async ({ page }) => {
     await gotoFixture(page, 'tooltip');
     const trigger = page.locator('#trigger');
